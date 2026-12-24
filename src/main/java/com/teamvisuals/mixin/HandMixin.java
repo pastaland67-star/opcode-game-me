@@ -11,15 +11,30 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 
 /** Положение предмета в руке и анимации взмаха. */
 @Mixin(ItemInHandRenderer.class)
 public class HandMixin {
+    @Shadow
+    private void renderPlayerArm(PoseStack pose, SubmitNodeCollector collector, int light, float equip, float swing, HumanoidArm arm) {
+        throw new AssertionError();
+    }
+
     @WrapMethod(method = "renderArmWithItem")
     private void tv$hand(AbstractClientPlayer player, float partial, float pitch, InteractionHand hand, float swing,
                          ItemStack item, float equip, PoseStack pose, SubmitNodeCollector collector, int light,
                          Operation<Void> original) {
+        // Two Hands: в основной руке предмет - показываем и вторую, пустую
+        if (Config.on("twoHands") && hand == InteractionHand.OFF_HAND && item.isEmpty() && !player.isInvisible()
+                && !player.getMainHandItem().isEmpty() && !player.getMainHandItem().is(Items.FILLED_MAP)) {
+            pose.pushPose();
+            renderPlayerArm(pose, collector, light, equip, 0.0f, player.getMainArm().getOpposite());
+            pose.popPose();
+            return;
+        }
         boolean custom = Config.on("handCustom");
         int mode = Config.get("swingAnim");
         // пустую руку и карту оставляем как в обычной игре

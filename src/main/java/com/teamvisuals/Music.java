@@ -149,6 +149,19 @@ public final class Music {
         }
     }
 
+    /** Имя файла играющей песни без .ogg (для слов), null если своих файлов нет */
+    public static String currentBase() {
+        if (record != null || files.length == 0) return null;
+        String name = files[Math.floorMod(Config.get("track"), files.length)].getName();
+        return name.substring(0, name.length() - 4);
+    }
+
+    public static double duration() { return length; }
+
+    public static double seconds() {
+        return source == 0 ? 0 : AL10.alGetSourcef(source, AL11.AL_SEC_OFFSET);
+    }
+
     public static float progress() {
         if (record != null) {
             double seconds = (System.currentTimeMillis() - recordStart) / 1000.0 * Config.get("musicSpeed") / 100.0;

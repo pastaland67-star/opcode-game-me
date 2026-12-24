@@ -41,7 +41,18 @@ public final class Config {
                 + "hudGlass:1 hudColor:9 hudAlpha:60 hudScale:100 list:0 listColor:6 armor:0 invColor:0 invPanel:9 invAccent:6 invAlpha:70 invSlots:1 youInfo:0 hotbar:0 hotbarSelect:6 "
                 + "scoreboard:0 watermark:1 panel:0 panelColor:1 panelText:0 logoColor:0 panelAlpha:60 panelStats:1 fps:0 coords:0 "
                 + "musicVolume:60 musicSpeed:100 musicHud:0 track:0 noRender:0 aspect:0 takeAll:0 "
-                + "theme:0 accentColor:6 menuAlpha:90 menuScale:100 menuPosX:0 menuPosY:0 blur:0 glass:0 mix:0 mixColor:8 rainbowSpeed:2 donateMode:0";
+                + "theme:0 accentColor:6 menuAlpha:90 menuScale:100 menuPosX:0 menuPosY:0 blur:1 glass:1 mix:0 mixColor:8 rainbowSpeed:2 donateMode:0 "
+                + "background:0 lgSheen:1 lgBorder:1 "
+                + "halo:0 haloStyle:0 haloColor:19 haloSize:30 haloHeight:15 haloWidth:3 "
+                + "orbs:0 orbsMode:0 orbsColor:5 orbsCount:4 orbsSize:4 orbsSpeed:3 orbsRadius:8 "
+                + "auraRing:0 ringMode:1 ringColor:6 ringColor2:8 ringSize:10 ringSpeed:3 ringWidth:3 "
+                + "headItem:0 headType:0 headColor:3 headSize:100 tail:0 tailType:0 tailColor:2 tailSize:100 tailSway:3 "
+                + "backItem:0 backType:0 backColor:6 backSize:100 twoHands:0 handGlow:0 glowColor:5 glowWidth:3 glowFill:3 "
+                + "pets:0 petType:0 petColor:4 petSize:100 petSpeed:3 "
+                + "skyParts:0 partType:7 partColor:0 partCount:20 partSize:10 partSpeed:3 partHeight:25 "
+                + "crystals:0 crystalColor:5 crystalCount:14 crystalSize:10 crystalRadius:12 "
+                + "lyrics:0 lyricAnim:0 lyricColor:0 lyricSize:12 lyricLines:2 "
+                + "optimize:0 optMode:1 optDist:10 optFps:1 optVsync:1 origSaved:0";
         for (String pair : defaults.split(" ")) {
             String[] kv = pair.split(":");
             VALUES.put(kv[0], Integer.parseInt(kv[1]));
@@ -80,11 +91,18 @@ public final class Config {
 
     public static void set(String key, int value) { VALUES.put(key, value); }
 
+    public static boolean has(String key) { return VALUES.containsKey(key); }
+
+    public static Map<String, Integer> all() { return VALUES; }
+
     public static void resetPositions() {
         VALUES.keySet().removeIf(k -> k.endsWith("PosX") || k.endsWith("PosY"));
         set("menuPosX", 0);
         set("menuPosY", 0);
     }
+
+    /** Цвет по номеру из списка */
+    public static int rgb(int index) { return COLORS[Math.floorMod(index, COLORS.length)]; }
 
     private static int pick(String key) {
         int i = Math.floorMod(get(key), COLOR_NAMES.length);

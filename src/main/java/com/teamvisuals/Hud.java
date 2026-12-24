@@ -32,12 +32,12 @@ public final class Hud {
 
     private static Minecraft mc() { return Minecraft.getInstance(); }
 
-    private static boolean editing() {
+    static boolean editing() {
         return mc().screen instanceof net.minecraft.client.gui.screens.ChatScreen || mc().screen instanceof MenuScreen;
     }
 
     /** Начало элемента: возвращает {x, y}; после рисования вызвать end() */
-    private static int[] place(GuiGraphics g, String id, int defX, int defY, int w, int h) {
+    static int[] place(GuiGraphics g, String id, int defX, int defY, int w, int h) {
         float scale = Config.get("hudScale") / 100f;
         int sw = g.guiWidth(), sh = g.guiHeight();
         int x = Config.get(id + "PosX"), y = Config.get(id + "PosY");
@@ -54,7 +54,7 @@ public final class Hud {
         return new int[]{x, y};
     }
 
-    private static void end(GuiGraphics g) { g.pose().popMatrix(); }
+    static void end(GuiGraphics g) { g.pose().popMatrix(); }
 
     /** Перетаскивание ЛКМ при открытом чате или меню */
     public static void drag(int mx, int my, boolean blocked) {
@@ -115,6 +115,7 @@ public final class Hud {
         if (Config.on("scoreboard")) scoreboard(g);
         if (Config.on("watermark")) watermark(g);
         if (Config.on("panel")) panelList(g);
+        if (Config.on("lyrics")) Lyrics.render(g);
         if (Config.on("musicHud") && (Music.playing() || editing())) music(g);
         if (Config.on("fps")) pill(g, "fps", "FPS: " + mc().getFps(), 5, sh - 40);
         if (Config.on("coords")) {

@@ -67,6 +67,7 @@ public class TeamVisuals implements ClientModInitializer {
         });
 
         Effects.register();
+        ClientTickEvents.END_CLIENT_TICK.register(Optimization::tick);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -86,6 +87,7 @@ public class TeamVisuals implements ClientModInitializer {
         });
 
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
+            if (Configs.command(message)) return false;
             if (!message.startsWith(".binde")) return true;
             friends(message.trim().split("\\s+"));
             return false;

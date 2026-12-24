@@ -54,6 +54,8 @@ public final class Effects {
     private static Matrix4f matrix;
     private static Vec3 camera;
 
+    static Vec3 camera() { return camera; }
+
     public static void register() {
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(Effects::render);
         // свою обводку рисуем вместо чёрной стандартной
@@ -112,6 +114,9 @@ public final class Effects {
             if (Config.on("fxGravity")) p.my -= 0.006;
         }
 
+        Pets.tick(mc);
+        SkyParticles.tick(mc);
+
         double dx = me.getX() - me.xo, dz = me.getZ() - me.zo;
         if (Config.on("walk") && dx * dx + dz * dz > 0.002 && WALK.size() < 200) {
             for (int i = 0; i < Config.get("walkCount"); i++) {
@@ -141,7 +146,7 @@ public final class Effects {
     }
 
     // ---------------- примитивы ----------------
-    private static int argb(int rgb, double alpha) {
+    static int argb(int rgb, double alpha) {
         return ((int) (Math.max(0, Math.min(1, alpha)) * 255) << 24) | (rgb & 0xFFFFFF);
     }
 
@@ -150,7 +155,7 @@ public final class Effects {
     }
 
     /** Четырёхугольник, видимый с обеих сторон */
-    private static void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
+    static void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
         vertex(a, ca);
         vertex(b, cb);
         vertex(c, cc);
@@ -161,10 +166,10 @@ public final class Effects {
         vertex(a, ca);
     }
 
-    private static void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) { quad(a, b, c, d, color, color, color, color); }
+    static void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) { quad(a, b, c, d, color, color, color, color); }
 
     /** Линия - узкая полоска, повёрнутая к камере. width в "пикселях" на экране */
-    private static void line(Vec3 a, Vec3 b, double width, int ca, int cb) {
+    static void line(Vec3 a, Vec3 b, double width, int ca, int cb) {
         Vec3 side = b.subtract(a).cross(camera.subtract(a));
         if (side.length() < 1.0E-6) return;
         double distance = Math.max(0.5, camera.distanceTo(a.add(b).scale(0.5)));
@@ -172,10 +177,10 @@ public final class Effects {
         quad(a.subtract(side), a.add(side), b.add(side), b.subtract(side), ca, ca, cb, cb);
     }
 
-    private static void line(Vec3 a, Vec3 b, double width, int color) { line(a, b, width, color, color); }
+    static void line(Vec3 a, Vec3 b, double width, int color) { line(a, b, width, color, color); }
 
     /** Оси экрана для фигуры в точке p: [0] вправо, [1] вверх */
-    private static Vec3[] axes(Vec3 p) {
+    static Vec3[] axes(Vec3 p) {
         Vec3 forward = p.subtract(camera).normalize();
         Vec3 right = forward.cross(new Vec3(0, 1, 0));
         if (right.length() < 1.0E-4) right = new Vec3(1, 0, 0);
@@ -200,6 +205,10 @@ public final class Effects {
         boolean third = !mc.options.getCameraType().isFirstPerson();
 
         sky(mc);
+        Crystals.render(mc, camera);
+        SkyParticles.render(camera, partial);
+        Pets.render(camera, partial);
+        Cosmetics.render(me, feet, partial, third);
         trail(me, feet, partial);
         circles(partial);
         walk();

@@ -2,6 +2,18 @@
   "required": true,
   "package": "com.teamvisuals.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["HandMixin", "InvMixin", "CreativeInvMixin", "GuiMixin", "FogMixin", "SkyMixin", "GameRendererMixin", "FireMixin"],
-  "injectors": { "defaultRequire": 0 }
+  "client": [
+    "HandMixin",
+    "InvMixin",
+    "CreativeInvMixin",
+    "GuiMixin",
+    "FogMixin",
+    "SkyMixin",
+    "GameRendererMixin",
+    "FireMixin",
+    "AvatarHandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
 }
