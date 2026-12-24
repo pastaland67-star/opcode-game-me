@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "teamvisuals",
+  "version": "5.0",
+  "name": "Team Visuals",
+  "description": "welcome to 1.21",
+  "authors": ["KriferTeam"],
+  "icon": "assets/teamvisuals/textures/gui/logo.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.teamvisuals.TeamVisuals"] },
+  "mixins": ["teamvisuals.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
