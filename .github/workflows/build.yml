@@ -17,3 +17,9 @@ jobs:
         with:
           name: mod-jar
           path: build/libs/*.jar
+      - name: api dump
+        run: |
+          J=$(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -iv source | while read f; do unzip -l "$f" 2>/dev/null | grep -q 'net/minecraft/client/renderer/ItemInHandRenderer.class' && echo "$f"; done | head -1)
+          echo "JAR=$J"
+          for c in net.minecraft.client.renderer.ItemInHandRenderer net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.input.KeyEvent net.minecraft.client.input.CharacterEvent; do javap -p -cp "$J" $c | grep -iE 'Hand|Arm|key|codepoint|class|record'; done
+          javap -p -cp "$J" net.minecraft.client.Options | grep -E 'public (net.minecraft.client.)?.*OptionInstance.*\(\)' || javap -p -cp "$J" net.minecraft.client.Options | grep OptionInstance
