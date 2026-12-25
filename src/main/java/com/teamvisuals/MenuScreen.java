@@ -108,10 +108,6 @@ public class MenuScreen extends Screen {
                                 number("ringWidth", "Width", 1, 8, 1)),
                         new Module("Head Item", "headItem", mode("headType", "Item", 0, Cosmetics.HEAD_TYPES), color("headColor", "Color"),
                                 number("headSize", "Size", 50, 150, 10)),
-                        new Module("Tail", "tail", mode("tailType", "Type", 0, Cosmetics.TAIL_TYPES), color("tailColor", "Color"),
-                                number("tailSize", "Size", 50, 150, 10), number("tailSway", "Sway", 1, 8, 1)),
-                        new Module("Back Item", "backItem", mode("backType", "Item", 0, Cosmetics.BACK_TYPES), color("backColor", "Color"),
-                                number("backSize", "Size", 50, 150, 10)),
                         new Module("Two Hands", "twoHands"),
                         new Module("Hand Glow", "handGlow", color("glowColor", "Color"), number("glowWidth", "Width", 1, 8, 1),
                                 number("glowFill", "Fill", 0, 10, 1)),
@@ -212,7 +208,7 @@ public class MenuScreen extends Screen {
             new Tab("2D Render", "Interface", KIND_NORMAL, "HUD Style", "Function List", "Armor HUD", "Inventory", "YOU INFO", "Hotbar",
                     "Scoreboard", "Watermark", "Panel", "FPS", "Coords", "Target HUD", "Potion HUD", "Crosshair", "Screen Format"),
             new Tab("2D Render", "Click GUI", KIND_NORMAL, "Liquid Glass", "Menu Style", "Color Mix"),
-            new Tab("3D Render", "Player", KIND_NORMAL, "Cone Hat", "Halo", "Orbiting Orbs", "Aura Ring", "Head Item", "Tail", "Back Item",
+            new Tab("3D Render", "Player", KIND_NORMAL, "Cone Hat", "Halo", "Orbiting Orbs", "Aura Ring", "Head Item",
                     "Wings", "Katana", "Pets", "Two Hands", "Hand Glow", "Item Position", "Swing Anim", "Enchant Color", "Trails"),
             new Tab("3D Render", "World", KIND_NORMAL, "Custom Sky", "Sky Mix", "Sky Particles", "Crystals", "Custom Fog", "Walk Particles",
                     "Jump Circle", "Block Outline", "Hit Particles", "Target Meteors", "Target Marker"),
@@ -252,8 +248,6 @@ public class MenuScreen extends Screen {
                 {"Orbiting Orbs", "Кристаллы, которые летают вокруг тебя."},
                 {"Aura Ring", "Кольцо света у ног."},
                 {"Head Item", "Корона, рожки, ушки или антенна на голове."},
-                {"Tail", "Хвост кошки, лисы или дьявола."},
-                {"Back Item", "Рюкзак, реактивный ранец или щит на спине."},
                 {"Wings", "Крылья за спиной."},
                 {"Katana", "Катана вместо обычного меча."},
                 {"Pets", "Питомец, который ходит за тобой."},
@@ -378,7 +372,7 @@ public class MenuScreen extends Screen {
                 if (m != null) list.add(m);
             }
         } else if (t.kind == KIND_CONFIGS) {
-            list.add(new Module("Save config", "act:cfgsave").d("Сохранить настройки как: " + (input.isEmpty() ? "новый" : Configs.cleanName(input))));
+            list.add(new Module("Save config", "act:cfgsave").d("Сохранить настройки как: " + (input.isEmpty() ? "новый" : Configs.clean(input))));
             for (String name : Configs.names()) list.add(new Module(name, "act:cfgload:" + name).d("ЛКМ - загрузить, ПКМ - удалить"));
             if (list.size() == 1) list.add(new Module("Папка конфигов", "act:none").d("Здесь появятся твои конфиги. Команды: .cfg save|load <имя>"));
         } else if (t.kind == KIND_FRIENDS) {
@@ -753,7 +747,7 @@ public class MenuScreen extends Screen {
     private void chat(String text) { TeamVisuals.say(text); }
 
     private void saveConfig() {
-        String name = Configs.cleanName(input);
+        String name = Configs.clean(input);
         if (name.isEmpty()) {
             int n = 1;
             while (Configs.names().contains("cfg" + n)) n++;

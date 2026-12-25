@@ -4,24 +4,19 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Косметика на персонаже (F5): нимб, шарики, кольцо у ног, предмет на голову, хвост, предмет на спину. */
+/** Косметика на персонаже (F5): нимб, шарики, кольцо у ног, предмет на голову. */
 public final class Cosmetics {
     public static final String[] HALO_STYLES = {"Ring", "Double", "Glow"};
     public static final String[] ORB_MODES = {"Ring", "Spiral"};
     public static final String[] RING_MODES = {"One", "Gradient", "Rainbow"};
     public static final String[] HEAD_TYPES = {"Crown", "Horns", "Cat Ears", "Bunny Ears", "Antenna"};
-    public static final String[] TAIL_TYPES = {"Cat", "Fox", "Devil"};
-    public static final String[] BACK_TYPES = {"Backpack", "Jetpack", "Shield"};
 
     static void render(LocalPlayer p, Vec3 feet, float partial, boolean third) {
         if (!third || p.isInvisible() || p.isFallFlying()) return;
         double time = (System.currentTimeMillis() % 1000000L) / 1000.0;
         float height = p.getBbHeight();
         float head = Mth.rotLerp(partial, p.yHeadRotO, p.yHeadRot);
-        float body = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
         if (Config.on("headItem")) headItem(new Solid(camera(), feet).move(0, height, 0).turnY(-head), time);
-        if (Config.on("tail")) tail(new Solid(camera(), feet).turnY(-body), height, time);
-        if (Config.on("backItem")) backItem(new Solid(camera(), feet).turnY(-body), height, time);
         if (Config.on("halo")) halo(feet, height, time);
         if (Config.on("orbs")) orbs(feet, height, time);
         if (Config.on("auraRing")) ring(feet, time);
@@ -68,52 +63,6 @@ public final class Cosmetics {
             s.box(0, 0.25, 0.05, 0.12, 0.12, 0.12, c, (float) (0.25 + 0.2 * glow));
             s.box(0, 0.25, 0.05, 0.07, 0.07, 0.07, c, 1f);
         }
-    }
-
-    private static void tail(Solid s0, float height, double time) {
-        int type = Config.get("tailType"), c = Config.color("tailColor");
-        float s = Config.get("tailSize") / 100.0f;
-        double sway = Config.get("tailSway") * 3.0;
-        int segments = type == 1 ? 6 : 8;
-        double width = type == 1 ? 0.13 : 0.06, length = 0.11;
-        Solid w = s0.move(0.0, height * 0.42, -0.17).scale(s);
-        for (int i = 0; i < segments; i++) {
-            w.turnY((float) (Math.sin(time * 3.0 - i * 0.6) * sway));
-            w.turnX(type == 2 ? 9.0f : 13.0f);
-            int color = (type == 1 && i >= segments - 2) ? 0xFFFFFF : c;
-            w.box(0, 0, -length / 2, width, width, length * 1.1, color, 1f);
-            w.move(0.0, 0.0, -length);
-        }
-        if (type == 2) { // острый кончик дьявола
-            w.pyramid(0, 0, -0.0, 0.12, 0.1, 0xFF3344, 1f);
-        }
-        
-    }
-
-    private static void backItem(Solid s0, float height, double time) {
-        int type = Config.get("backType"), c = Config.color("backColor");
-        float s = Config.get("backSize") / 100.0f;
-        Solid w = s0.move(0.0, height * 0.62, -0.2).scale(s);
-        if (type == 0) { // рюкзак
-            w.box(0, 0, -0.08, 0.34, 0.42, 0.16, c, 1f);
-            w.box(0, -0.1, -0.17, 0.24, 0.16, 0.04, 0x00000000 | (c & 0x7F7F7F), 1f);
-            w.box(0, 0.22, -0.08, 0.3, 0.05, 0.14, 0x4A3320, 1f);
-        } else if (type == 1) { // реактивный ранец
-            for (int side = -1; side <= 1; side += 2) {
-                w.box(side * 0.1, 0, -0.1, 0.13, 0.42, 0.13, 0xA0A4AA, 1f);
-                w.box(side * 0.1, 0.2, -0.1, 0.1, 0.06, 0.1, c, 1f);
-                double flick = 0.16 + 0.07 * Math.sin(time * 30.0 + side);
-                w.box(side * 0.1, -0.21 - flick / 2, -0.1, 0.09, flick, 0.09, 0xFFAA22, 0.85f);
-                w.box(side * 0.1, -0.21 - flick / 3, -0.1, 0.05, flick * 0.7, 0.05, 0xFFF080, 0.95f);
-            }
-            w.box(0, 0.05, -0.1, 0.1, 0.06, 0.08, 0x707479, 1f);
-        } else { // щит
-            w.box(0, 0, -0.05, 0.42, 0.52, 0.05, c, 1f);
-            w.box(0, 0, -0.08, 0.34, 0.44, 0.03, 0xE8E8E8, 1f);
-            w.box(0, 0, -0.1, 0.1, 0.2, 0.03, c, 1f);
-            w.box(0, 0, -0.1, 0.2, 0.1, 0.03, c, 1f);
-        }
-        
     }
 
     private static Vec3 around(Vec3 feet, double angle, double radius, double y) {
