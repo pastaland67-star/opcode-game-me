@@ -1,5 +1,13 @@
 name: Build Fabric Mod
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'dist/TeamVisuals-1.21.11.jar'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +25,16 @@ jobs:
         with:
           name: mod-jar
           path: build/libs/*.jar
+      - name: Publish JAR to main
+        run: |
+          mkdir -p dist
+          cp build/libs/teamvisuals-fabric-1.21.11-5.0.jar dist/TeamVisuals-1.21.11.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/TeamVisuals-1.21.11.jar
+          if git diff --cached --quiet; then
+            echo "JAR is already up to date"
+          else
+            git commit -m "Publish TeamVisuals 1.21.11 JAR"
+            git push
+          fi
